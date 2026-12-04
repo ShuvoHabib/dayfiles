@@ -6,7 +6,7 @@ import { handleRequest } from '../src/index.mjs';
 test('Evenleaf iOS product/support/privacy pages serve exact canonical HTML with safe methods and headers', async () => {
   const env = { ROUTER_MODE: 'production' };
   const base = '/app/evenleaf/ios/';
-  for (const suffix of ['', 'privacy-policy/', 'support/']) {
+  for (const suffix of ['', 'privacy-policy/', 'support/', 'terms/']) {
     const path = base + suffix;
     const response = await handleRequest(new Request(`https://dayfiles.com${path}`), env);
     assert.equal(response.status, 200);
