@@ -28,6 +28,15 @@ test('Remember the Day iOS product/support/privacy pages serve exact canonical H
 test('Remember the Day privacy discloses optional TikTok consent and excludes Google data', async () => {
   const response = await handleRequest(new Request('https://dayfiles.com/app/remember-the-day/ios/privacy-policy/'), { ROUTER_MODE: 'production' });
   const html = await response.text();
-  for (const text of ['Effective 12 November 2026', 'Optional TikTok ad measurement', 'App Tracking Transparency', 'explicit off choice is preserved', 'Google user data and data derived from it are never sent to TikTok']) assert.ok(html.includes(text), text);
+  for (const text of ['Effective 15 December 2026', 'Optional TikTok ad measurement', 'App Tracking Transparency', 'explicit off choice is preserved', 'Google user data and data derived from it are never sent to TikTok']) assert.ok(html.includes(text), text);
   assert.ok(!html.includes('or track you across other companies'));
+});
+
+test('iOS policy distinguishes both Qonversion defaults, the legacy switch and StoreKit observation', async () => {
+  const response = await handleRequest(new Request('https://dayfiles.com/app/remember-the-day/ios/privacy-policy/'), { ROUTER_MODE: 'production' });
+  const html = await response.text();
+  for (const text of ['both settings below start on unless you previously opted out', 'Apple AdServices attribution token', 'Report purchases to Qonversion', 'turn off both settings', 'earlier versions with Qonversion', 'Firebase usage analytics choice is separate']) {
+    assert.ok(html.includes(text), text);
+  }
+  assert.ok(!html.includes('stops Firebase Analytics and new purchase reports'));
 });
