@@ -61,6 +61,7 @@ const PDF_REDIRECT_PATHS = new Map(Object.entries(PDF_ROUTE_REDIRECTS));
 const HSTS_VALUE = 'max-age=31536000; includeSubDomains';
 const INDEXNOW_KEY_PATH = `/${INDEXNOW_KEY}.txt`;
 const APP_ASSOCIATION_PATHS = new Set([
+  '/apple-app-site-association',
   '/.well-known/assetlinks.json',
   '/.well-known/apple-app-site-association',
 ]);
@@ -386,7 +387,10 @@ async function dispatchRequest(request, env) {
     APP_ASSOCIATION_PATHS.has(url.pathname) &&
     ['GET', 'HEAD'].includes(request.method)
   ) {
-    const response = await proxyRequest(request, env.PDF_ORIGIN, staging);
+    const upstream = url.pathname === '/apple-app-site-association'
+      ? requestWithPath(request, '/.well-known/apple-app-site-association')
+      : request;
+    const response = await proxyRequest(upstream, env.PDF_ORIGIN, staging);
     if (response.status === 304) return response;
     // A missing file can fall through to the Pages app shell.
     if (response.status === 200 && /^application\/json\b/i.test(response.headers.get('content-type') ?? '')) {

@@ -296,12 +296,14 @@ test('serves both app association files on the three PDF hosts', async () => {
     });
   };
   for (const host of ['dayfiles.com', 'www.dayfiles.com', 'pdf.dayfiles.com', 'dayfiles.com.', 'www.dayfiles.com.', 'pdf.dayfiles.com.']) {
-    for (const path of ['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association']) {
+    for (const path of ['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association', '/apple-app-site-association']) {
       const url = `https://${host}${path}`;
       const response = await handleRequest(new Request(url), env);
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('location'), null);
-      assert.deepEqual(await response.json(), { path });
+      assert.deepEqual(await response.json(), {
+        path: path === '/apple-app-site-association' ? '/.well-known/apple-app-site-association' : path,
+      });
       const head = await handleRequest(new Request(url, { method: 'HEAD' }), env);
       assert.equal(head.status, 200);
       assert.equal(await head.text(), '');
@@ -316,6 +318,7 @@ test('rejects an app association fallback and keeps duplicate-origin directives 
     headers: { 'content-type': 'text/html', 'x-robots-tag': 'noindex, follow' },
   });
   assert.equal((await handleRequest(new Request('https://dayfiles.com/.well-known/assetlinks.json'), env)).status, 404);
+  assert.equal((await handleRequest(new Request('https://dayfiles.com/apple-app-site-association'), env)).status, 404);
   const pdf = new Request('https://dayfiles.com/merge-pdf/');
   assert.equal((await handleRequest(pdf, env)).headers.get('x-robots-tag'), null);
   assert.equal((await handleRequest(pdf, { ...env, ROUTER_MODE: 'staging' })).headers.get('x-robots-tag'), 'noindex, nofollow');
